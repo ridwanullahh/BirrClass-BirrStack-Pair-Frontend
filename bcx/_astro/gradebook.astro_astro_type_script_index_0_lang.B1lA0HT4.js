@@ -1,0 +1,24 @@
+import{_ as I}from"./preload-helper.BvWc8Lw1.js";import{bootstrapSession as $,batch as y,toast as M}from"./lb.C88_FysY.js";import{e as f}from"./directory.BGz5Cmbj.js";const b=await $(),v=document.getElementById("gb-list");function w(t){return t>=70?"var(--bx-primary)":t>=50?"var(--bx-warn)":"var(--bx-danger)"}function S(t,s,l,p,c){const a=t.map(r=>{const m=s.filter(e=>String(e.enrollmentId)===String(r.id)),n=l.filter(e=>String(e.courseId)===String(r.courseId)),i=new Map;for(const e of n){const o=m.find(u=>String(u.gradebookItemId)===String(e.id));o?i.set(String(e.id),{name:e.title||"Item",score:Number(o.score)||0,weight:e.weightPct!=null?Number(e.weightPct):null,due:e.dueAt}):i.set(String(e.id),{name:e.title||"Item",score:-1,weight:e.weightPct!=null?Number(e.weightPct):null,due:e.dueAt})}const h=Array.from(i.values()),d=h.filter(e=>e.score>=0),x=d.some(e=>e.weight!=null);let g=null;if(d.length){if(x){const e=d.reduce((o,u)=>o+(u.weight||0),0);g=e>0?Math.round(d.reduce((o,u)=>o+(u.weight||0)*u.score,0)/e):null}g===null&&(g=Math.round(d.reduce((e,o)=>e+o.score,0)/d.length))}const k=c.get(r.classId)||"Class";return`
+        <div class="bx-card bx-card--pad">
+          <div class="bx-between" style="gap:10px">
+            <strong style="font-size:15px">${f(k)}</strong>
+            ${g!==null?`<span class="s" style="font-weight:700; color:${w(g)}; font-size:17px">${g}%</span>`:'<span class="bx-hint">No grades yet</span>'}
+          </div>
+          ${h.length?`<div style="margin-top:8px">
+            ${h.map(e=>`
+              <div class="bx-gb-row">
+                <span class="n">${f(e.name)}${e.weight!=null?` <span class="bx-gb-weight">· ${e.weight}% weight</span>`:""}</span>
+                ${e.score>=0?`<span class="bx-gb-bar"><span style="width:${Math.max(2,Math.min(100,e.score))}%; background:${w(e.score)}"></span></span><span class="s" style="color:${w(e.score)}">${e.score}%</span>`:'<span class="bx-hint">pending</span>'}
+              </div>`).join("")}
+          </div>`:'<p class="bx-cont-sub" style="margin:8px 0 0">Assignments and quizzes will appear here as the educator publishes them.</p>'}
+        </div>`}).join("");v.innerHTML=a}(async()=>{if(!b)return;const t=b.profile?.id||b.id;try{const[s,l,p,c]=(await y([{kind:"query",collection:"enrollments",tag:"enr",filter:{field:"learnerUserId",op:"eq",value:t},limit:60},{kind:"query",collection:"gradebook_entries",tag:"gbe",filter:{field:"learnerUserId",op:"eq",value:t},limit:200},{kind:"query",collection:"gradebook_items",tag:"gbi",limit:300},{kind:"query",collection:"quiz_attempts",tag:"qa",filter:{field:"learnerUserId",op:"eq",value:t},limit:100}],!0)).map(n=>n?.data||[]);if(!s.length){v.innerHTML=`<div class="bx-state">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M4 20V8m4 12v-6m4 6V4m4 16v-9m4 9v-4"/></svg>
+          <h3>No grades yet — you are not enrolled anywhere</h3>
+          <p>The gradebook collects scores from your enrollments. Join a class and your grades will start landing here.</p>
+          <a class="bx-btn bx-btn--primary bx-btn--sm" href="/discover">Discover classes</a>
+        </div>`;return}const a=Array.from(new Set(s.map(n=>n.classId).filter(Boolean)));let r=[];a.length&&(r=(await y(a.slice(0,30).map(i=>({kind:"get",collection:"classes",id:String(i),tag:`c_${i}`})),!0).catch(()=>[])).map(i=>i?.data).filter(Boolean));const m=new Map(r.map(n=>[n.id,n.name||n.title||"Class"]));S(s,l,p,c,m)}catch(s){v.innerHTML=`<div class="bx-state">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.9 19.1A10 10 0 0 1 4.9 4.9m14.2 0a10 10 0 0 1 0 14.2M7.8 16.2a6 6 0 0 1 0-8.4m8.4 0a6 6 0 0 1 0 8.4M12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"/></svg>
+        <h3>Gradebook is temporarily unavailable</h3>
+        <p>${f(s?.message||"The data plane did not respond.")} Nothing here is estimated — refresh to retry.</p>
+        <button class="bx-btn bx-btn--outline bx-btn--sm" onclick="location.reload()">Retry</button>
+      </div>`}})();document.getElementById("gb-csv").addEventListener("click",t=>{t.preventDefault(),(async()=>{try{const{fleetApiBase:s}=await I(async()=>{const{fleetApiBase:r}=await import("./lb.C88_FysY.js");return{fleetApiBase:r}},[]),l=await fetch(`${s()}/api/transcript.csv`,{credentials:"include",signal:AbortSignal.timeout(2e4)});if(!l.ok)throw new Error(`HTTP ${l.status}`);const p=await l.blob(),c=URL.createObjectURL(p),a=document.createElement("a");a.href=c,a.download="birrclass-transcript.csv",a.click(),URL.revokeObjectURL(c)}catch{M("Could not export the transcript — please try again.","err")}})()});

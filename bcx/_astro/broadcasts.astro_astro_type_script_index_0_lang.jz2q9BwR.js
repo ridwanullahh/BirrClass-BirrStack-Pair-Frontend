@@ -1,0 +1,9 @@
+import{toast as o,invokeFn as i,query as l,fmtDate as m}from"./lb.C88_FysY.js";import{e as u}from"./directory.BGz5Cmbj.js";import{w as b}from"./admin-gate.DwBncGci.js";(async()=>{if(!(await b()).ok)return;const d=document.getElementById("bc-form"),n=document.getElementById("bc-status"),r=document.getElementById("bc-send");d?.addEventListener("submit",async a=>{a.preventDefault();const s=document.getElementById("bc-title").value.trim(),e=document.getElementById("bc-body").value.trim();if(!s||!e){o("Title and message are both required","err");return}r.disabled=!0,n.textContent="Sending…";try{const t=await i("admin-broadcast",{title:s,body:e},"user");n.textContent=`Delivered to ${t?.sent??0} of ${t?.users??0} users`,o(`Broadcast sent — ${t?.sent??0} notifications created`),d.reset(),c()}catch(t){n.textContent="",o(t?.message||"Broadcast failed — check your admin role","err")}finally{r.disabled=!1}});async function c(){const a=document.getElementById("bc-rows");try{const e=(await l("notifications",{filter:{field:"kind",op:"eq",value:"broadcast"},sort:"_created_at:desc",limit:20,auth:!0})).data||[];document.getElementById("bc-count").textContent=`${e.length} recent`,a.innerHTML=e.length?e.map(t=>`
+            <tr>
+              <td class="is-main">${u(t.title||"Untitled broadcast")}</td>
+              <td class="bx-cont-sub">${t.createdAt||t._created_at?m(t.createdAt||t._created_at):"—"}</td>
+            </tr>`).join(""):`<tr class="bx-adm-empty-row"><td colspan="2"><div class="bx-state" style="padding:22px">
+              <h3>No broadcasts sent yet</h3><p>Platform-wide announcements appear here once sent.</p>
+            </div></td></tr>`}catch{a.innerHTML=`<tr class="bx-adm-empty-row"><td colspan="2"><div class="bx-state" style="padding:22px">
+          <h3>Broadcast history unavailable</h3><p>The notifications collection did not respond on this plane.</p>
+        </div></td></tr>`}}c()})();
